@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wazifiq — 12-Screen Design Preview Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/css/wazifiq.css">
+<style>
+  /* Gallery chrome only — the screens themselves use wazifiq.css exclusively. */
+  body { background:#e9edf5; padding:0 0 80px; }
+  .gallery-head { background:var(--grad-ink); color:#fff; padding:40px 24px 32px; }
+  .gallery-head h1 { font-family:var(--font-display); font-size:1.7rem; margin:0 0 6px; }
+  .gallery-head p { margin:0; color:#c7d2fe; font-size:.9rem; max-width:760px; line-height:1.6; }
+  .screen-nav { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+  .screen-nav a { color:#e0e7ff; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); padding:6px 12px; border-radius:999px; font-size:.76rem; font-weight:600; text-decoration:none; }
+  .screen-nav a:hover { background:rgba(255,255,255,.18); }
+  .screen { max-width:1240px; margin:36px auto 0; padding:0 20px; }
+  .screen-cap { display:flex; align-items:baseline; gap:12px; margin-bottom:10px; }
+  .screen-cap .no { font-family:var(--font-mono); font-weight:600; color:var(--brand-600); font-size:.85rem; }
+  .screen-cap h2 { font-family:var(--font-display); font-size:1.15rem; margin:0; color:var(--text); }
+  .screen-cap .tag { margin-left:auto; font-size:.72rem; color:var(--muted); }
+  .frame { border:1px solid #d3dae6; border-radius:14px; overflow:hidden; box-shadow:0 18px 44px rgba(15,23,42,.14); background:#fff; }
+  .frame-bar { display:flex; align-items:center; gap:8px; padding:10px 14px; background:#f1f5f9; border-bottom:1px solid #e2e8f0; }
+  .frame-bar .dot { width:11px; height:11px; border-radius:50%; }
+  .frame-bar .url { margin-left:10px; flex:1; max-width:420px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:4px 12px; font-family:var(--font-mono); font-size:.7rem; color:#64748b; }
+  .frame-body { max-height:780px; overflow:auto; }
+  .app-layout { min-height:0 !important; }
+  .hero { padding:56px 0 48px; }
+  .section { padding:40px 0; }
+  .gallery-foot { text-align:center; margin-top:56px; color:var(--muted); font-size:.8rem; }
+</style>
+</head>
+<body>
+
+{{-- ===== Minimal icon sprite for the static gallery ===== --}}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></symbol>
+  <symbol id="i-credit-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14h1m-1 4v3m-3-3v3m-3-3h.01"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+</defs></svg>
+
+<header class="gallery-head">
+  <div style="max-width:1240px;margin:0 auto;padding:0 4px">
+    <h1>Wazifiq — Phase 2 UI/UX: 12-screen preview gallery</h1>
+    <p>Static design previews rendered with the production design system (<code>public/css/wazifiq.css</code>) and the production icon set. These frames illustrate the approved visual language for each core screen; the functional application lives in the Blade views. Developed by Zain Shami.</p>
+    <nav class="screen-nav">
+      <a href="#s01">01 Home</a><a href="#s02">02 Catalog</a><a href="#s03">03 Course detail</a><a href="#s04">04 Job board</a>
+      <a href="#s05">05 Job detail</a><a href="#s06">06 Checkout</a><a href="#s07">07 Verify</a><a href="#s08">08 Register</a>
+      <a href="#s09">09 Student dashboard</a><a href="#s10">10 Learning player</a><a href="#s11">11 Exam runner</a><a href="#s12">12 Admin console</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============================== 01 HOME ============================== -->
+<section class="screen" id="s01">
+  <div class="screen-cap"><span class="no">01</span><h2>Public home — hero, live stats, features</h2><span class="tag">public/home.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/</span></div>
+    <div class="frame-body" style="background:var(--bg)">
+      <nav class="navbar scrolled"><div class="navbar-inner container">
+        <a class="brand" href="#"><svg style="width:34px;height:34px" viewBox="0 0 64 64"><defs><linearGradient id="lg1" x1="0" y1="0" x2="64" y2="64"><stop offset="0" stop-color="#4F46E5"/><stop offset=".55" stop-color="#7C3AED"/><stop offset="1" stop-color="#06B6D4"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lg1)"/><path d="M16 20 L26 44 L32 30 L38 44 L48 20" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="brand-text">Wazifiq<span class="brand-tld">.com</span></span></a>
+        <div class="nav-links"><a class="nav-link active" href="#">Home</a><a class="nav-link" href="#">Courses</a><a class="nav-link" href="#">Jobs</a><a class="nav-link" href="#">Pricing</a><a class="nav-link" href="#">Verify</a></div>
+        <div class="navbar-actions-desktop"><a class="btn btn-ghost btn-sm" href="#">Log in</a><a class="btn btn-primary btn-sm" href="#">Get started</a></div>
+      </div></nav>
+
+      <div class="hero"><div class="container hero-inner">
+        <div>
+          <span class="eyebrow"><svg class="icon icon-sm"><use href="#i-zap"/></svg> Learn · Certify · Get hired</span>
+          <h1 style="font-family:var(--font-display);font-size:2.9rem;line-height:1.12;letter-spacing:-.03em;margin:14px 0 0;color:var(--text)">Build skills that the <span class="gradient-text">global market</span> verifies.</h1>
+          <p class="hero-sub" style="margin-top:16px;font-size:1.05rem;color:var(--muted);max-width:520px;line-height:1.7">Expert-led courses, server-graded certification exams and QR-verified digital certificates — connected to an international job board where employers see proof, not promises.</p>
+          <div class="hero-cta" style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap">
+            <a class="btn btn-primary btn-lg" href="#">Browse courses</a>
+            <a class="btn btn-secondary btn-lg" href="#">Verify a certificate</a>
+          </div>
+          <div style="margin-top:34px;display:flex;gap:34px;flex-wrap:wrap">
+            <div><div class="stat-value" style="font-size:1.5rem">128</div><div class="text-xs text-muted">Published courses</div></div>
+            <div><div class="stat-value" style="font-size:1.5rem">9,412</div><div class="text-xs text-muted">Active learners</div></div>
+            <div><div class="stat-value" style="font-size:1.5rem">340</div><div class="text-xs text-muted">Open jobs</div></div>
+            <div><div class="stat-value" style="font-size:1.5rem">2,187</div><div class="text-xs text-muted">Certificates issued</div></div>
+          </div>
+        </div>
+        <div class="hero-visual" style="position:relative">
+          <div class="card" style="padding:22px;max-width:340px;margin-left:auto">
+            <div class="flex items-center gap-3"><span class="avatar" style="background:var(--grad-brand)">AK</span><div><div class="fw-7" style="color:var(--text)">Ali K.</div><div class="text-xs text-muted">Full-stack track · 84%</div></div></div>
+            <div class="progress" style="margin-top:14px"><div class="progress-bar" style="width:84%"></div></div>
+            <div class="divider"></div>
+            <div class="flex items-center gap-2 text-sm"><svg class="icon" style="color:var(--success-500)"><use href="#i-award"/></svg><span style="color:var(--text-2)">Certificate eligible after exam</span></div>
+            <div class="flex items-center gap-2 text-sm mt-2"><svg class="icon" style="color:var(--brand-500)"><use href="#i-qr"/></svg><span style="color:var(--text-2)">QR-verified for employers</span></div>
+          </div>
+          <div class="hero-card-float card" style="position:absolute;right:-8px;bottom:-18px;padding:14px 18px;display:flex;gap:10px;align-items:center">
+            <svg class="icon" style="color:var(--success-500)"><use href="#i-check"/></svg>
+            <div><div class="hcf-title text-xs fw-7" style="color:var(--text)">Payment confirmed</div><div class="hcf-sub text-xs text-muted">Invoice WZQ-2481 · access granted</div></div>
+          </div>
+        </div>
+      </div></div>
+
+      <div class="section section-alt"><div class="container">
+        <div class="section-head" style="text-align:center;margin-bottom:26px"><h2 style="font-family:var(--font-display);font-size:1.5rem;margin:0;color:var(--text)">One platform, four proof points</h2></div>
+        <div class="grid grid-4 gap-4">
+          <div class="card card-pad feature-card"><span class="stat-icon brand"><svg class="icon icon-lg"><use href="#i-book"/></svg></span><div class="fw-7 mt-3" style="color:var(--text)">Structured learning</div><p class="text-sm text-muted mt-1">Video, PDF and text lessons with progress tracking and free previews.</p></div>
+          <div class="card card-pad feature-card"><span class="stat-icon info"><svg class="icon icon-lg"><use href="#i-award"/></svg></span><div class="fw-7 mt-3" style="color:var(--text)">Certification exams</div><p class="text-sm text-muted mt-1">Timed, server-graded exams with a strict pass mark and answer review.</p></div>
+          <div class="card card-pad feature-card"><span class="stat-icon success"><svg class="icon icon-lg"><use href="#i-shield"/></svg></span><div class="fw-7 mt-3" style="color:var(--text)">QR verification</div><p class="text-sm text-muted mt-1">Every certificate carries a public, no-login verification page.</p></div>
+          <div class="card card-pad feature-card"><span class="stat-icon warning"><svg class="icon icon-lg"><use href="#i-briefcase"/></svg></span><div class="fw-7 mt-3" style="color:var(--text)">Job marketplace</div><p class="text-sm text-muted mt-1">Vetted employers hire against verified credentials, not CV claims.</p></div>
+        </div>
+      </div></div>
+
+      <footer class="footer"><div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand"><div class="brand-text" style="color:#fff">Wazifiq<span class="brand-tld">.com</span></div><p class="text-sm" style="color:#94a3b8;margin-top:8px;max-width:280px">The verified path from learning to earning.</p></div>
+          <div><div class="fw-7" style="color:#e2e8f0;margin-bottom:10px">Platform</div><div class="flex flex-col gap-2 text-sm"><a href="#" style="color:#94a3b8;text-decoration:none">Courses</a><a href="#" style="color:#94a3b8;text-decoration:none">Jobs</a><a href="#" style="color:#94a3b8;text-decoration:none">Verify</a></div></div>
+          <div><div class="fw-7" style="color:#e2e8f0;margin-bottom:10px">Company</div><div class="flex flex-col gap-2 text-sm"><a href="#" style="color:#94a3b8;text-decoration:none">About</a><a href="#" style="color:#94a3b8;text-decoration:none">Pricing</a><a href="#" style="color:#94a3b8;text-decoration:none">Contact</a></div></div>
+        </div>
+        <div class="footer-bottom"><span>© 2026 Wazifiq. All rights reserved.</span><span class="footer-credit">Developed by Zain Shami.</span></div>
+      </div></footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 02 CATALOG ============================== -->
+<section class="screen" id="s02">
+  <div class="screen-cap"><span class="no">02</span><h2>Course catalog — filters, sort, cards</h2><span class="tag">public/courses/index.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/courses?level=intermediate</span></div>
+    <div class="frame-body" style="background:var(--bg);padding:28px 0">
+      <div class="container">
+        <h1 style="font-family:var(--font-display);font-size:1.6rem;margin:0;color:var(--text)">Course catalog</h1>
+        <p class="text-sm text-muted" style="margin:6px 0 18px">128 published courses · 41,208 enrolled learners</p>
+        <div class="card" style="padding:14px 16px;margin-bottom:22px">
+          <form style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <span style="position:relative"><svg class="icon" style="position:absolute;left:12px;top:11px;color:var(--faint)"><use href="#i-search"/></svg><input class="input" style="padding-left:38px;min-width:240px" placeholder="Search courses…" value="laravel"></span>
+            <select class="select" style="max-width:170px"><option>All categories</option><option selected>Programming</option></select>
+            <select class="select" style="max-width:150px"><option>Any level</option><option selected>Intermediate</option></select>
+            <select class="select" style="max-width:150px"><option>Any price</option><option>Paid</option></select>
+            <select class="select" style="max-width:170px;margin-left:auto"><option>Most popular</option><option>Highest rated</option><option>Newest</option></select>
+            <button class="btn btn-primary btn-sm" type="button">Apply</button>
+          </form>
+        </div>
+        <div class="grid grid-3 gap-4">
+          <div class="card card-hover course-card">
+            <div class="course-thumb" style="background:var(--grad-brand);height:130px;display:flex;align-items:center;justify-content:center"><svg class="icon icon-lg" style="color:#fff;width:34px;height:34px"><use href="#i-book"/></svg><span class="thumb-badge">Bestseller</span></div>
+            <div class="course-body">
+              <div class="text-xs text-muted">Programming · Intermediate</div>
+              <div class="course-title" style="margin-top:6px">Modern Laravel Development: From Zero to Production</div>
+              <div class="course-meta" style="margin-top:8px"><span class="rating"><svg class="icon icon-sm"><use href="#i-star"/></svg> 4.8 (214)</span><span class="text-xs text-muted">32 lessons · 14h</span></div>
+              <div class="course-foot" style="margin-top:12px"><span class="course-instructor">Sarah Lin</span><span class="fw-7" style="color:var(--text)">SAR 640</span></div>
+            </div>
+          </div>
+          <div class="card card-hover course-card">
+            <div class="course-thumb" style="background:linear-gradient(135deg,#0ea5e9,#22d3ee);height:130px;display:flex;align-items:center;justify-content:center"><svg class="icon icon-lg" style="color:#fff;width:34px;height:34px"><use href="#i-globe"/></svg></div>
+            <div class="course-body">
+              <div class="text-xs text-muted">DevOps · Beginner</div>
+              <div class="course-title" style="margin-top:6px">Docker &amp; CI/CD for PHP Teams</div>
+              <div class="course-meta" style="margin-top:8px"><span class="rating"><svg class="icon icon-sm"><use href="#i-star"/></svg> 4.6 (98)</span><span class="text-xs text-muted">18 lessons · 7h</span></div>
+              <div class="course-foot" style="margin-top:12px"><span class="course-instructor">Ahmed Farouk</span><span class="fw-7" style="color:var(--success-600)">Free</span></div>
+            </div>
+          </div>
+          <div class="card card-hover course-card">
+            <div class="course-thumb thumb-fallback" style="height:130px;display:flex;align-items:center;justify-content:center"><svg class="icon icon-lg" style="width:34px;height:34px;color:var(--brand-400)"><use href="#i-shield"/></svg><span class="thumb-badge">New</span></div>
+            <div class="course-body">
+              <div class="text-xs text-muted">Security · Advanced</div>
+              <div class="course-title" style="margin-top:6px">Application Security for Laravel Engineers</div>
+              <div class="course-meta" style="margin-top:8px"><span class="rating"><svg class="icon icon-sm"><use href="#i-star"/></svg> 5.0 (41)</span><span class="text-xs text-muted">22 lessons · 9h</span></div>
+              <div class="course-foot" style="margin-top:12px"><span class="course-instructor">Sarah Lin</span><span class="fw-7" style="color:var(--text)">SAR 780</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="pagination" style="margin-top:26px;justify-content:center">
+          <span class="page-num disabled">‹</span><span class="page-num" style="background:var(--grad-brand);color:#fff;border-color:transparent">1</span><span class="page-num">2</span><span class="page-num">3</span><span class="page-gap">…</span><span class="page-num">11</span><span class="page-num">›</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 03 COURSE DETAIL ============================== -->
+<section class="screen" id="s03">
+  <div class="screen-cap"><span class="no">03</span><h2>Course detail — curriculum, reviews, enrol panel</h2><span class="tag">public/courses/show.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/courses/modern-laravel-development</span></div>
+    <div class="frame-body" style="background:var(--grad-ink);padding:34px 0 0">
+      <div class="container" style="color:#e2e8f0">
+        <nav class="breadcrumb" style="margin-bottom:14px;color:#94a3b8"><a href="#" style="color:#c7d2fe">Courses</a><span class="sep">/</span><span class="current" style="color:#fff">Modern Laravel Development</span></nav>
+        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:36px;align-items:start">
+          <div>
+            <span class="eyebrow" style="background:rgba(255,255,255,.1);color:#c7d2fe">Programming · Intermediate</span>
+            <h1 style="font-family:var(--font-display);font-size:1.9rem;margin:12px 0 10px;color:#fff;letter-spacing:-.02em">Modern Laravel Development: From Zero to Production</h1>
+            <p style="color:#cbd5e1;font-size:.95rem;line-height:1.7;margin:0">Ship a production-grade Laravel application: Eloquent, queues, payments, testing and deployment — with a certification exam at the end.</p>
+            <div class="flex gap-4 mt-4" style="color:#a5b4fc;font-size:.82rem;flex-wrap:wrap">
+              <span class="rating" style="color:#fbbf24"><svg class="icon icon-sm"><use href="#i-star"/></svg> 4.8 (214 reviews)</span>
+              <span><svg class="icon icon-sm"><use href="#i-users"/></svg> 1,204 enrolled</span>
+              <span><svg class="icon icon-sm"><use href="#i-clock"/></svg> 14h content</span>
+              <span><svg class="icon icon-sm"><use href="#i-globe"/></svg> English</span>
+            </div>
+          </div>
+          <div class="card" style="padding:22px;position:sticky;top:20px">
+            <div style="font-family:var(--font-display);font-size:1.7rem;font-weight:800;color:var(--text)">SAR 640</div>
+            <div class="text-xs text-muted">One-time payment · lifetime access</div>
+            <form style="margin-top:16px"><button class="btn btn-primary btn-block btn-lg" type="button">Enrol now</button></form>
+            <button class="btn btn-ghost btn-block mt-2" type="button" style="color:var(--brand-600)">Free preview lesson</button>
+            <div class="divider"></div>
+            <div class="text-sm" style="color:var(--text-2)">
+              <div class="flex items-center gap-2 mb-2"><svg class="icon icon-sm" style="color:var(--success-500)"><use href="#i-check"/></svg> 32 lessons · 6 projects</div>
+              <div class="flex items-center gap-2 mb-2"><svg class="icon icon-sm" style="color:var(--success-500)"><use href="#i-check"/></svg> Certification exam + QR certificate</div>
+              <div class="flex items-center gap-2"><svg class="icon icon-sm" style="color:var(--success-500)"><use href="#i-check"/></svg> 30-day refund policy</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--bg);margin-top:30px;padding:30px 0">
+        <div class="container" style="display:grid;grid-template-columns:1.5fr 1fr;gap:36px;align-items:start">
+          <div>
+            <h2 style="font-family:var(--font-display);font-size:1.15rem;color:var(--text);margin:0 0 14px">Curriculum</h2>
+            <div class="panel">
+              <div class="lesson-row"><span class="text-xs mono text-muted" style="width:26px">01</span><span class="lr-title flex-1" style="color:var(--text)">Course setup &amp; architecture</span><span class="badge badge-success">Free preview</span><span class="lr-dur text-xs text-muted">18 min</span></div>
+              <div class="lesson-row"><span class="text-xs mono text-muted" style="width:26px">02</span><span class="lr-title flex-1" style="color:var(--text)">Eloquent deep dive</span><span class="lr-dur text-xs text-muted">42 min</span></div>
+              <div class="lesson-row"><span class="text-xs mono text-muted" style="width:26px">03</span><span class="lr-title flex-1" style="color:var(--text)">Queues, events &amp; broadcasting</span><span class="lr-dur text-xs text-muted">51 min</span></div>
+              <div class="lesson-row"><span class="text-xs mono text-muted" style="width:26px">04</span><span class="lr-title flex-1" style="color:var(--text)">Payments with Stripe webhooks</span><span class="lr-dur text-xs text-muted">37 min</span></div>
+            </div>
+          </div>
+          <div>
+            <h2 style="font-family:var(--font-display);font-size:1.15rem;color:var(--text);margin:0 0 14px">What you'll learn</h2>
+            <div class="card card-pad">
+              <div class="flex items-start gap-2 text-sm mb-2" style="color:var(--text-2)"><svg class="icon icon-sm" style="color:var(--brand-500);margin-top:2px"><use href="#i-check"/></svg> Design and ship production Laravel apps</div>
+              <div class="flex items-start gap-2 text-sm mb-2" style="color:var(--text-2)"><svg class="icon icon-sm" style="color:var(--brand-500);margin-top:2px"><use href="#i-check"/></svg> Master Eloquent, queues and caching</div>
+              <div class="flex items-start gap-2 text-sm" style="color:var(--text-2)"><svg class="icon icon-sm" style="color:var(--brand-500);margin-top:2px"><use href="#i-check"/></svg> Integrate and webhook-verify payments</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 04 JOB BOARD ============================== -->
+<section class="screen" id="s04">
+  <div class="screen-cap"><span class="no">04</span><h2>International job board — filters &amp; postings</h2><span class="tag">public/jobs/index.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/jobs?workplace=remote</span></div>
+    <div class="frame-body" style="background:var(--bg);padding:28px 0">
+      <div class="container">
+        <div class="flex items-center justify-between" style="margin-bottom:18px;flex-wrap:wrap;gap:12px">
+          <div><h1 style="font-family:var(--font-display);font-size:1.6rem;margin:0;color:var(--text)">Job board</h1><p class="text-sm text-muted" style="margin:4px 0 0">64 open roles · 12 countries</p></div>
+          <a class="btn btn-secondary btn-sm" href="#"><svg class="icon icon-sm"><use href="#i-shield"/></svg> Hire with verified candidates</a>
+        </div>
+        <div class="card" style="padding:14px 16px;margin-bottom:20px">
+          <form style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <span style="position:relative"><svg class="icon" style="position:absolute;left:12px;top:11px;color:var(--faint)"><use href="#i-search"/></svg><input class="input" style="padding-left:38px;min-width:230px" placeholder="Title, company or keyword…"></span>
+            <select class="select" style="max-width:150px"><option>All types</option><option selected>Full-time</option></select>
+            <select class="select" style="max-width:140px"><option selected>Remote</option><option>Onsite</option><option>Hybrid</option></select>
+            <select class="select" style="max-width:140px"><option>Any level</option><option selected>Senior</option></select>
+            <input class="input" style="max-width:170px" placeholder="Location…">
+            <button class="btn btn-primary btn-sm" type="button">Search</button>
+          </form>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div class="card card-hover job-card" style="padding:18px 20px">
+            <span class="job-logo" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)">N</span>
+            <div class="flex-1">
+              <div class="job-title" style="color:var(--text)">Senior Backend Engineer (Laravel)</div>
+              <div class="job-org text-sm text-muted">NovaTech · Riyadh, Saudi Arabia · Remote-friendly</div>
+              <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><span class="badge">Full-time</span><span class="badge badge-info">Senior</span><span class="badge badge-success">SAR 18–24k / month</span></div>
+            </div>
+            <div class="text-right"><div class="text-xs text-muted">2 days ago</div><div class="text-xs text-faint mt-1">9 applicants</div><a class="btn btn-primary btn-sm mt-2" href="#">Apply</a></div>
+          </div>
+          <div class="card card-hover job-card" style="padding:18px 20px">
+            <span class="job-logo" style="background:linear-gradient(135deg,#0ea5e9,#22d3ee)">B</span>
+            <div class="flex-1">
+              <div class="job-title" style="color:var(--text)">Frontend Engineer — Design Systems</div>
+              <div class="job-org text-sm text-muted">BrightPath · Berlin, Germany · Hybrid</div>
+              <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><span class="badge">Full-time</span><span class="badge badge-info">Mid</span><span class="badge">EUR 55–70k / year</span></div>
+            </div>
+            <div class="text-right"><div class="text-xs text-muted">5 days ago</div><div class="text-xs text-faint mt-1">23 applicants</div><a class="btn btn-secondary btn-sm mt-2" href="#">View</a></div>
+          </div>
+          <div class="card card-hover job-card" style="padding:18px 20px">
+            <span class="job-logo" style="background:linear-gradient(135deg,#f59e0b,#f97316)">Q</span>
+            <div class="flex-1">
+              <div class="job-title" style="color:var(--text)">Data Analyst (Certification Preferred)</div>
+              <div class="job-org text-sm text-muted">Quantiq · Dubai, UAE · Onsite</div>
+              <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><span class="badge">Contract</span><span class="badge badge-info">Mid</span><span class="badge">AED 14k / month</span></div>
+            </div>
+            <div class="text-right"><div class="text-xs text-muted">1 week ago</div><div class="text-xs text-faint mt-1">31 applicants</div><a class="btn btn-secondary btn-sm mt-2" href="#">View</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 05 JOB DETAIL ============================== -->
+<section class="screen" id="s05">
+  <div class="screen-cap"><span class="no">05</span><h2>Job detail — apply flow with CV upload</h2><span class="tag">public/jobs/show.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/jobs/senior-backend-engineer-laravel</span></div>
+    <div class="frame-body" style="background:var(--bg);padding:28px 0">
+      <div class="container" style="display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:start">
+        <div>
+          <div class="card card-pad" style="margin-bottom:18px">
+            <div class="flex items-center gap-4">
+              <span class="job-logo" style="width:56px;height:56px;font-size:1.4rem;background:linear-gradient(135deg,#4f46e5,#7c3aed)">N</span>
+              <div>
+                <h1 style="font-family:var(--font-display);font-size:1.4rem;margin:0;color:var(--text)">Senior Backend Engineer (Laravel)</h1>
+                <div class="text-sm text-muted" style="margin-top:4px">NovaTech · <span class="badge badge-success" style="margin-left:4px">Open</span></div>
+              </div>
+            </div>
+            <div class="grid grid-4 gap-3 mt-4" style="border-top:1px solid var(--border);padding-top:16px">
+              <div><div class="text-xs text-muted">Location</div><div class="text-sm fw-6" style="color:var(--text)"><svg class="icon icon-sm"><use href="#i-map-pin"/></svg> Riyadh / Remote</div></div>
+              <div><div class="text-xs text-muted">Type</div><div class="text-sm fw-6" style="color:var(--text)">Full-time</div></div>
+              <div><div class="text-xs text-muted">Experience</div><div class="text-sm fw-6" style="color:var(--text)">Senior</div></div>
+              <div><div class="text-xs text-muted">Salary</div><div class="text-sm fw-6" style="color:var(--text)">SAR 18–24k</div></div>
+            </div>
+          </div>
+          <div class="card card-pad" style="margin-bottom:18px">
+            <h2 style="font-size:1.05rem;color:var(--text);margin:0 0 10px">About the role</h2>
+            <p class="text-sm" style="color:var(--text-2);line-height:1.8;margin:0">You will own the services behind NovaTech's logistics platform: Laravel APIs, event-driven workers, and the payment integrations that move millions. We hire against verified skills — Wazifiq certificates carry weight here.</p>
+          </div>
+          <div class="card card-pad">
+            <h2 style="font-size:1.05rem;color:var(--text);margin:0 0 10px">Requirements</h2>
+            <div class="text-sm" style="color:var(--text-2);line-height:2">
+              <div>· 5+ years with PHP and Laravel</div><div>· MySQL schema design &amp; query tuning</div><div>· Queue systems (Redis/Horizon) and webhooks</div><div>· A Wazifiq certification is a strong plus</div>
+            </div>
+          </div>
+        </div>
+        <div class="card card-pad" style="position:sticky;top:20px">
+          <h2 style="font-size:1.05rem;color:var(--text);margin:0 0 4px">Apply for this role</h2>
+          <p class="hint" style="margin:6px 0 14px">One application per posting. Your CV is stored privately and shared only with this employer.</p>
+          <form>
+            <div class="form-group"><label class="label">CV (PDF, max 8 MB)</label><label class="file-drop"><svg class="icon fd-icon"><use href="#i-upload"/></svg><span>Click to upload — or drag your CV here</span><input type="file" style="display:none"></label></div>
+            <div class="form-group"><label class="label">Cover letter</label><textarea class="textarea" rows="4" placeholder="Why you, why now…"></textarea></div>
+            <button class="btn btn-primary btn-block" type="button">Submit application</button>
+          </form>
+          <div class="divider"></div>
+          <div class="flex items-center gap-2 text-xs text-muted"><svg class="icon icon-sm" style="color:var(--success-500)"><use href="#i-lock"/></svg> Private storage · authorised-viewer-only streaming</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 06 CHECKOUT ============================== -->
+<section class="screen" id="s06">
+  <div class="screen-cap"><span class="no">06</span><h2>Checkout — bank transfer with invoice reference</h2><span class="tag">public/checkout/manual.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/checkout/WZQ-2481/manual</span></div>
+    <div class="frame-body" style="background:var(--bg);padding:34px 0">
+      <div class="container" style="max-width:960px">
+        <div style="text-align:center;margin-bottom:26px">
+          <span class="step-num" style="display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--grad-brand);color:#fff;align-items:center;justify-content:center;font-weight:800;font-family:var(--font-display)">2</span>
+          <h1 style="font-family:var(--font-display);font-size:1.5rem;margin:12px 0 6px;color:var(--text)">Complete your bank transfer</h1>
+          <p class="text-sm text-muted" style="margin:0">Access is granted the moment an administrator confirms your transfer — usually within one business day.</p>
+        </div>
+        <div class="checkout-grid" style="display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:start">
+          <div class="card card-pad">
+            <h2 style="font-size:1.05rem;color:var(--text);margin:0 0 14px">Transfer to</h2>
+            <div class="bank-box" style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px 18px">
+              <div class="verify-detail-row"><span class="k">Bank</span><span class="v fw-6">National Bank of Saudi Arabia</span></div>
+              <div class="verify-detail-row"><span class="k">Account / IBAN</span><span class="v mono">SA03 8000 0000 6080 1016 7519</span></div>
+              <div class="verify-detail-row" style="border-bottom:0"><span class="k">Reference</span><span class="v mono fw-7" style="color:var(--brand-600)">WZQ-2481</span></div>
+            </div>
+            <div class="alert alert-info mt-4"><svg class="icon"><use href="#i-info"/></svg><span>Use your invoice number as the transfer reference. Payments without a reference are reconciled manually and may take longer.</span></div>
+            <form style="margin-top:16px"><button class="btn btn-primary btn-block btn-lg" type="button"><svg class="icon"><use href="#i-check"/></svg> I have sent the payment</button></form>
+            <p class="hint" style="text-align:center;margin-top:10px">You can also pay by card at the next step if Stripe is enabled.</p>
+          </div>
+          <div class="card card-pad">
+            <h2 style="font-size:1.05rem;color:var(--text);margin:0 0:14px">Order summary</h2>
+            <div class="verify-detail-row"><span class="k">Course</span><span class="v" style="max-width:200px;text-align:right">Modern Laravel Development</span></div>
+            <div class="verify-detail-row"><span class="k">Invoice</span><span class="v mono text-xs">WZQ-2481</span></div>
+            <div class="verify-detail-row"><span class="k">Payer</span><span class="v">ali.k@example.com</span></div>
+            <div class="verify-detail-row total" style="border-top:2px solid var(--border);padding-top:12px;display:flex;justify-content:space-between"><span class="fw-7" style="color:var(--text)">Total due</span><span class="fw-7" style="color:var(--text);font-size:1.15rem">SAR 640.00</span></div>
+            <div class="mt-3 flex items-center gap-2 text-xs text-muted"><svg class="icon icon-sm" style="color:var(--success-500)"><use href="#i-lock"/></svg> Price is fixed server-side — never editable in the browser.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 07 VERIFY ============================== -->
+<section class="screen" id="s07">
+  <div class="screen-cap"><span class="no">07</span><h2>Certificate verification — public, no login</h2><span class="tag">public/verify/show.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/verify/9f3a21c4-…-b917</span></div>
+    <div class="frame-body" style="background:var(--grad-ink);padding:44px 0">
+      <div class="container verify-hero" style="max-width:820px;text-align:center;color:#e2e8f0">
+        <div class="verify-seal ok" style="width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:rgba(16,185,129,.15);border:2px solid rgba(16,185,129,.5);display:flex;align-items:center;justify-content:center">
+          <svg class="icon" style="width:38px;height:38px;color:#34d399"><use href="#i-shield"/></svg>
+        </div>
+        <h1 style="font-family:var(--font-display);font-size:1.7rem;margin:0 0 6px;color:#fff">Verified certificate</h1>
+        <p style="color:#94a3b8;font-size:.9rem;margin:0 0 26px">This credential is registered on the Wazifiq ledger and can be re-checked at any time.</p>
+        <div class="verify-card card" style="padding:26px;text-align:left;max-width:640px;margin:0 auto">
+          <div class="verify-result">
+            <div class="verify-detail-row"><span class="k">Holder</span><span class="v fw-7">Ali Al-Ketani</span></div>
+            <div class="verify-detail-row"><span class="k">Course</span><span class="v">Modern Laravel Development: From Zero to Production</span></div>
+            <div class="verify-detail-row"><span class="k">Certificate no.</span><span class="v mono text-xs">WZQ-CERT-2026-00417</span></div>
+            <div class="verify-detail-row"><span class="k">Issued</span><span class="v">November 18, 2026</span></div>
+            <div class="verify-detail-row"><span class="k">Exam score</span><span class="v fw-7" style="color:var(--success-600)">91.5% (passed)</span></div>
+            <div class="verify-detail-row" style="border-bottom:0"><span class="k">Status</span><span class="v"><span class="badge badge-success"><span class="dot"></span> Active</span></span></div>
+          </div>
+          <div class="divider"></div>
+          <div class="flex gap-4 items-center" style="flex-wrap:wrap">
+            <div style="background:#fff;border-radius:10px;padding:8px;width:112px;height:112px;display:flex;align-items:center;justify-content:center">
+              <svg viewBox="0 0 24 24" style="width:96px;height:96px" aria-label="QR code"><rect width="24" height="24" fill="#fff"/><g fill="#0f172a"><rect x="2" y="2" width="6" height="6"/><rect x="3.5" y="3.5" width="3" height="3" fill="#fff"/><rect x="16" y="2" width="6" height="6"/><rect x="17.5" y="3.5" width="3" height="3" fill="#fff"/><rect x="2" y="16" width="6" height="6"/><rect x="3.5" y="17.5" width="3" height="3" fill="#fff"/><rect x="10" y="4" width="2" height="2"/><rect x="13" y="6" width="2" height="2"/><rect x="10" y="9" width="2" height="2"/><rect x="13" y="11" width="2" height="2"/><rect x="16" y="10" width="2" height="2"/><rect x="19" y="12" width="2" height="2"/><rect x="10" y="14" width="2" height="2"/><rect x="12" y="16" width="2" height="2"/><rect x="15" y="15" width="2" height="2"/><rect x="18" y="17" width="2" height="2"/><rect x="11" y="19" width="2" height="2"/><rect x="14" y="20" width="2" height="2"/><rect x="17" y="19" width="2" height="2"/><rect x="20" y="20" width="2" height="2"/></g></svg>
+            </div>
+            <div class="flex-1">
+              <div class="fw-7" style="color:var(--text)">Scan to verify — or share the link</div>
+              <div class="text-xs text-muted mt-1" style="word-break:break-all">wazifiq.com/verify/9f3a21c4-77e2-4c0f-9d21-8b917…</div>
+              <div class="btn-group mt-3"><button class="btn btn-secondary btn-sm" type="button">Copy link</button><button class="btn btn-ghost btn-sm" type="button">Print certificate</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 08 REGISTER ============================== -->
+<section class="screen" id="s08">
+  <div class="screen-cap"><span class="no">08</span><h2>Registration — role picker</h2><span class="tag">auth/register.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/register</span></div>
+    <div class="frame-body">
+      <div class="auth-layout" style="display:grid;grid-template-columns:1fr 1fr;min-height:640px">
+        <div class="auth-form-side" style="padding:48px;display:flex;flex-direction:column;justify-content:center">
+          <div class="auth-card" style="max-width:440px;margin:0 auto;width:100%">
+            <a class="brand" href="#" style="margin-bottom:26px;display:inline-flex"><svg style="width:36px;height:36px" viewBox="0 0 64 64"><defs><linearGradient id="lg2" x1="0" y1="0" x2="64" y2="64"><stop offset="0" stop-color="#4F46E5"/><stop offset=".55" stop-color="#7C3AED"/><stop offset="1" stop-color="#06B6D4"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lg2)"/><path d="M16 20 L26 44 L32 30 L38 44 L48 20" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="brand-text">Wazifiq<span class="brand-tld">.com</span></span></a>
+            <h1 style="font-family:var(--font-display);font-size:1.5rem;margin:0 0 6px;color:var(--text)">Create your account</h1>
+            <p class="text-sm text-muted" style="margin:0 0:22px">Pick the path that fits you — you can grow into the others later.</p>
+            <form>
+              <div class="role-picker" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px">
+                <label class="role-option" style="border:2px solid var(--brand-600);background:var(--brand-50);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer">
+                  <input type="radio" name="role" checked style="accent-color:var(--brand-600)">
+                  <div class="ro-body"><div style="font-size:1.3rem">🎓</div><div class="ro-title text-sm fw-7" style="color:var(--text)">Learn</div><div class="ro-sub text-xs text-muted">Courses &amp; certificates</div></div>
+                </label>
+                <label class="role-option" style="border:1px solid var(--border);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer">
+                  <input type="radio" name="role" style="accent-color:var(--brand-600)">
+                  <div class="ro-body"><div style="font-size:1.3rem">📚</div><div class="ro-title text-sm fw-7" style="color:var(--text)">Teach</div><div class="ro-sub text-xs text-muted">Build &amp; sell courses</div></div>
+                </label>
+                <label class="role-option" style="border:1px solid var(--border);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer">
+                  <input type="radio" name="role" style="accent-color:var(--brand-600)">
+                  <div class="ro-body"><div style="font-size:1.3rem">🏢</div><div class="ro-title text-sm fw-7" style="color:var(--text)">Hire</div><div class="ro-sub text-xs text-muted">Post jobs &amp; recruit</div></div>
+                </label>
+              </div>
+              <div class="form-group"><label class="label">Full name</label><input class="input" placeholder="Your name"></div>
+              <div class="form-group"><label class="label">Email</label><input class="input" type="email" placeholder="you@example.com"></div>
+              <div class="form-row">
+                <div class="form-group"><label class="label">Password</label><input class="input" type="password" placeholder="Min. 8 chars, Aa1"></div>
+                <div class="form-group"><label class="label">Confirm</label><input class="input" type="password"></div>
+              </div>
+              <label class="checkbox mb-3"><input type="checkbox"><span class="text-sm">I agree to the terms &amp; privacy policy</span></label>
+              <button class="btn btn-primary btn-block btn-lg" type="button">Create account</button>
+            </form>
+            <p class="text-sm text-center text-muted" style="margin-top:16px">Already registered? <a href="#" style="color:var(--brand-600);font-weight:600;text-decoration:none">Log in</a></p>
+          </div>
+        </div>
+        <div class="auth-quote" style="background:var(--grad-ink);color:#fff;padding:56px 48px;display:flex;flex-direction:column;justify-content:center">
+          <blockquote style="font-family:var(--font-display);font-size:1.5rem;line-height:1.5;margin:0 0 20px;letter-spacing:-.01em">“We hired against verified certificates, not CV claims. The difference showed up in week one.”</blockquote>
+          <div style="color:#a5b4fc;font-size:.9rem">— HR Lead, NovaTech (Riyadh)</div>
+          <div class="divider" style="background:rgba(255,255,255,.14);margin:28px 0"></div>
+          <ul style="list-style:none;padding:0;margin:0;color:#cbd5e1;font-size:.88rem;line-height:2.1">
+            <li>✓ QR-verified certificates employers can trust</li>
+            <li>✓ Server-graded exams — no answer leaks</li>
+            <li>✓ One account: learn, certify, get hired</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 09 STUDENT DASHBOARD ============================== -->
+<section class="screen" id="s09">
+  <div class="screen-cap"><span class="no">09</span><h2>Student dashboard — progress, certificates, activity</h2><span class="tag">student/dashboard.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/dashboard</span></div>
+    <div class="frame-body">
+      <div class="app-layout" style="grid-template-columns:230px 1fr;min-height:640px">
+        <aside class="sidebar" style="position:relative">
+          <div class="sidebar-brand"><svg style="width:30px;height:30px" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lg2)"/><path d="M16 20 L26 44 L32 30 L38 44 L48 20" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="brand-text">Wazifiq</span></div>
+          <nav class="sidebar-nav">
+            <a class="sidebar-link active" href="#"><svg class="icon"><use href="#i-zap"/></svg><span>Dashboard</span></a>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-book"/></svg><span>My learning</span><span class="link-badge">4</span></a>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-award"/></svg><span>Exams</span></a>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-shield"/></svg><span>Certificates</span><span class="link-badge">2</span></a>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-briefcase"/></svg><span>Applications</span></a>
+            <div class="sidebar-label">Account</div>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-users"/></svg><span>Profile</span></a>
+          </nav>
+        </aside>
+        <div class="app-main">
+          <header class="topbar">
+            <div class="topbar-search"><svg class="icon"><use href="#i-search"/></svg><input placeholder="Search courses, jobs…"></div>
+            <div class="topbar-actions">
+              <button class="icon-btn" type="button" aria-label="Notifications"><svg class="icon"><use href="#i-bell"/></svg><span class="notif-badge" style="position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--danger-500)"></span></button>
+              <span class="avatar avatar-sm">AK</span>
+            </div>
+          </header>
+          <main class="app-content">
+            <div class="page-head"><div><h1>Welcome back, Ali</h1><p class="page-sub">2 courses in progress · next exam window open</p></div><a class="btn btn-primary btn-sm" href="#">Continue learning</a></div>
+            <div class="grid grid-4 gap-4 mb-6">
+              <div class="card stat-card"><span class="stat-icon brand"><svg class="icon icon-lg"><use href="#i-book"/></svg></span><div class="flex-1"><div class="stat-label">Enrolled</div><div class="stat-value">4</div></div></div>
+              <div class="card stat-card"><span class="stat-icon info"><svg class="icon icon-lg"><use href="#i-play"/></svg></span><div class="flex-1"><div class="stat-label">In progress</div><div class="stat-value">2</div></div></div>
+              <div class="card stat-card"><span class="stat-icon success"><svg class="icon icon-lg"><use href="#i-check"/></svg></span><div class="flex-1"><div class="stat-label">Completed</div><div class="stat-value">1</div></div></div>
+              <div class="card stat-card"><span class="stat-icon warning"><svg class="icon icon-lg"><use href="#i-award"/></svg></span><div class="flex-1"><div class="stat-label">Certificates</div><div class="stat-value">2</div></div></div>
+            </div>
+            <div class="grid gap-4" style="grid-template-columns:1.5fr 1fr;align-items:start">
+              <div class="card">
+                <div class="card-header"><h3 style="font-size:1rem;margin:0">Continue learning</h3></div>
+                <div class="card-body">
+                  <div class="mb-4">
+                    <div class="flex items-center justify-between mb-2"><span class="text-sm fw-7" style="color:var(--text)">Modern Laravel Development</span><span class="text-xs text-muted">84%</span></div>
+                    <div class="progress"><div class="progress-bar" style="width:84%"></div></div>
+                    <div class="text-xs text-muted mt-2">27 of 32 lessons · next: Queues &amp; events</div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between mb-2"><span class="text-sm fw-7" style="color:var(--text)">Docker &amp; CI/CD for PHP Teams</span><span class="text-xs text-muted">35%</span></div>
+                    <div class="progress"><div class="progress-bar" style="width:35%"></div></div>
+                    <div class="text-xs text-muted mt-2">6 of 18 lessons · next: Images &amp; layers</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3 style="font-size:1rem;margin:0">Recent certificates</h3></div>
+                <div class="card-body">
+                  <div class="flex items-center gap-3 mb-3"><span class="verify-seal ok" style="width:38px;height:38px;border-radius:50%;background:rgba(16,185,129,.12);display:flex;align-items:center;justify-content:center"><svg class="icon icon-sm" style="color:var(--success-500)"><use href="#i-award"/></svg></span><div class="flex-1"><div class="text-sm fw-6" style="color:var(--text)">Git &amp; GitHub Mastery</div><div class="text-xs mono text-muted">WZQ-CERT-2026-00381</div></div><a href="#" class="btn btn-ghost btn-sm">View</a></div>
+                  <div class="flex items-center gap-3"><span class="verify-seal ok" style="width:38px;height:38px;border-radius:50%;background:rgba(16,185,129,.12);display:flex;align-items:center;justify-content:center"><svg class="icon icon-sm" style="color:var(--success-500)"><use href="#i-award"/></svg></span><div class="flex-1"><div class="text-sm fw-6" style="color:var(--text)">SQL for Engineers</div><div class="text-xs mono text-muted">WZQ-CERT-2026-00344</div></div><a href="#" class="btn btn-ghost btn-sm">View</a></div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 10 LEARNING PLAYER ============================== -->
+<section class="screen" id="s10">
+  <div class="screen-cap"><span class="no">10</span><h2>Learning player — lesson, resources, sidebar</h2><span class="tag">student/learning/show.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/dashboard/learning/modern-laravel-development</span></div>
+    <div class="frame-body" style="background:var(--bg);padding:26px 0">
+      <div class="container lesson-layout" style="grid-template-columns:1fr 300px">
+        <div>
+          <div class="card" style="overflow:hidden">
+            <div class="player-frame" style="border-radius:0"><div class="player-placeholder"><svg class="icon"><use href="#i-play"/></svg><div style="font-size:.9rem">Lesson video — YouTube embed or uploaded MP4</div></div></div>
+            <div class="card-pad">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                  <span class="text-xs text-faint" style="margin-right:8px">LESSON 12/32</span>
+                  <span class="fw-7" style="color:var(--text);font-size:1.1rem">Queues, events &amp; broadcasting</span>
+                  <div class="text-xs text-muted mt-1"><svg class="icon icon-sm"><use href="#i-clock"/></svg> 51 min · Horizon workers</div>
+                </div>
+                <div class="btn-group">
+                  <form><button class="btn btn-success btn-sm" type="button"><svg class="icon icon-sm"><use href="#i-check"/></svg> Mark complete</button></form>
+                  <button class="btn btn-secondary btn-sm" type="button">Next lesson →</button>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <p class="text-sm" style="color:var(--text-2);line-height:1.8;margin:0">In this lesson we model long-running work with queues: job batching, failed-job handling, event broadcasting channels, and how Horizon keeps workers healthy in production…</p>
+              <div class="btn-group mt-4"><button class="btn btn-ghost btn-sm" type="button"><svg class="icon icon-sm"><use href="#i-file-text"/></svg> Lesson PDF (2.1 MB)</button><button class="btn btn-ghost btn-sm" type="button"><svg class="icon icon-sm"><use href="#i-code"/></svg> Starter repository</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="card lesson-list-panel">
+          <div class="card-header"><h3 style="font-size:.95rem;margin:0">Course content</h3><span class="text-xs text-muted">84%</span></div>
+          <div class="progress" style="margin:0 16px 8px;height:6px"><div class="progress-bar" style="width:84%"></div></div>
+          <div class="lesson-row done"><span class="lr-check"><svg class="icon icon-sm"><use href="#i-check"/></svg></span><span class="lr-title flex-1 truncate">Course setup &amp; architecture</span><span class="lr-dur">18m</span></div>
+          <div class="lesson-row done"><span class="lr-check"><svg class="icon icon-sm"><use href="#i-check"/></svg></span><span class="lr-title flex-1 truncate">Eloquent deep dive</span><span class="lr-dur">42m</span></div>
+          <div class="lesson-row active"><span class="lr-check" style="border-color:var(--brand-600)"></span><span class="lr-title flex-1 truncate fw-6">Queues, events &amp; broadcasting</span><span class="lr-dur">51m</span></div>
+          <div class="lesson-row"><span class="lr-check"></span><span class="lr-title flex-1 truncate">Payments with Stripe webhooks</span><span class="lr-dur">37m</span></div>
+          <div class="lesson-row"><span class="lr-check"></span><span class="lr-title flex-1 truncate">Testing &amp; CI pipelines</span><span class="lr-dur">44m</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 11 EXAM RUNNER ============================== -->
+<section class="screen" id="s11">
+  <div class="screen-cap"><span class="no">11</span><h2>Exam runner — server timer, option select</h2><span class="tag">student/exams/show.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/dashboard/exams/8f21</span></div>
+    <div class="frame-body" style="background:var(--bg);padding:26px 0">
+      <div class="container" style="max-width:900px">
+        <div class="flex items-center justify-between gap-4 mb-4" style="flex-wrap:wrap">
+          <div>
+            <nav class="breadcrumb" style="margin-bottom:6px"><a href="#">Exams</a><span class="sep">/</span><span class="current">Final Certification Exam</span></nav>
+            <h1 style="font-family:var(--font-display);font-size:1.3rem;margin:0;color:var(--text)">Final Certification Exam</h1>
+            <p class="page-sub" style="margin:4px 0 0">Modern Laravel Development · 12 questions · pass mark 70%</p>
+          </div>
+          <div style="text-align:right"><div class="text-xs text-muted mb-1">Time remaining</div><div class="exam-timer" style="font-family:var(--font-mono);font-weight:700;font-size:1.3rem;padding:8px 16px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);color:var(--text)">24:17</div></div>
+        </div>
+        <div class="alert alert-info mb-4"><svg class="icon"><use href="#i-info"/></svg><span>Answer every question, then submit once. Grading is automatic and server-side. The timer keeps running if you close this page — the attempt auto-submits at zero.</span></div>
+        <div class="panel">
+          <div class="exam-question">
+            <div class="eq-head"><span class="eq-num" style="display:inline-flex;width:30px;height:30px;border-radius:8px;background:var(--brand-50);color:var(--brand-700);align-items:center;justify-content:center;font-weight:800;font-size:.82rem">3</span><span class="eq-text" style="color:var(--text);font-weight:600">Which queue driver combination does the platform use for exam auto-submit? <span class="text-xs text-faint">(2 pts)</span></span></div>
+            <div class="eq-options" style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+              <label class="eq-option" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;cursor:pointer"><input type="radio" name="q3"><span style="color:var(--text-2)">database only, client-side cron</span></label>
+              <label class="eq-option selected" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:2px solid var(--brand-600);background:var(--brand-50);border-radius:10px;cursor:pointer"><input type="radio" name="q3" checked><span style="color:var(--text);font-weight:600">Server-authoritative expires_at checked on submit &amp; view</span></label>
+              <label class="eq-option" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;cursor:pointer"><input type="radio" name="q3"><span style="color:var(--text-2)">No expiry — attempts never time out</span></label>
+            </div>
+          </div>
+          <div class="exam-question">
+            <div class="eq-head"><span class="eq-num" style="display:inline-flex;width:30px;height:30px;border-radius:8px;background:var(--brand-50);color:var(--brand-700);align-items:center;justify-content:center;font-weight:800;font-size:.82rem">4</span><span class="eq-text" style="color:var(--text);font-weight:600">What happens to unanswered questions when an exam auto-submits? <span class="text-xs text-faint">(1 pt)</span></span></div>
+            <div class="eq-options" style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+              <label class="eq-option" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;cursor:pointer"><input type="radio" name="q4"><span style="color:var(--text-2)">They invalidate the attempt</span></label>
+              <label class="eq-option" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;cursor:pointer"><input type="radio" name="q4"><span style="color:var(--text-2)">They are graded as correct</span></label>
+              <label class="eq-option" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;cursor:pointer"><input type="radio" name="q4"><span style="color:var(--text-2)">They count as incorrect</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between mt-4" style="flex-wrap:wrap;gap:12px">
+          <p class="text-sm text-muted" style="margin:0">You can answer all questions before submitting. Unanswered questions count as incorrect.</p>
+          <button class="btn btn-primary btn-lg" type="button"><svg class="icon"><use href="#i-check"/></svg> Submit exam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 12 ADMIN CONSOLE ============================== -->
+<section class="screen" id="s12">
+  <div class="screen-cap"><span class="no">12</span><h2>Admin console — KPIs, real trend charts, queues</h2><span class="tag">admin/dashboard.blade.php</span></div>
+  <div class="frame">
+    <div class="frame-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">https://wazifiq.com/admin/dashboard</span></div>
+    <div class="frame-body">
+      <div class="app-layout" style="grid-template-columns:230px 1fr;min-height:660px">
+        <aside class="sidebar" style="position:relative;background:var(--grad-ink)">
+          <div class="sidebar-brand"><svg style="width:30px;height:30px" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lg1)"/><path d="M16 20 L26 44 L32 30 L38 44 L48 20" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="brand-text">Wazifiq</span></div>
+          <nav class="sidebar-nav">
+            <a class="sidebar-link active" href="#"><svg class="icon"><use href="#i-zap"/></svg><span>Overview</span></a>
+            <div class="sidebar-label">Moderation</div>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-book"/></svg><span>Courses</span><span class="link-badge">3</span></a>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-briefcase"/></svg><span>Jobs</span><span class="link-badge">2</span></a>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-credit-card"/></svg><span>Payments</span></a>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-shield"/></svg><span>Certificates</span></a>
+            <div class="sidebar-label">Control</div>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-users"/></svg><span>Users</span></a>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-lock"/></svg><span>Roles</span></a>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-settings"/></svg><span>Settings</span></a>
+            <a class="sidebar-link" href="#"><svg class="icon"><use href="#i-qr"/></svg><span>Audit log</span></a>
+          </nav>
+        </aside>
+        <div class="app-main">
+          <header class="topbar"><div class="topbar-search"><svg class="icon"><use href="#i-search"/></svg><input placeholder="Search the platform…"></div><div class="topbar-actions"><span class="avatar avatar-sm" style="background:var(--grad-ink)">ZS</span></div></header>
+          <main class="app-content">
+            <div class="page-head"><div><h1>Platform overview</h1><p class="page-sub">Live KPIs from the production database — every number is a real record.</p></div><div class="btn-group"><span class="btn btn-secondary btn-sm">3 courses to review</span><span class="btn btn-secondary btn-sm">5 payments pending</span></div></div>
+            <div class="grid grid-4 gap-4 mb-6">
+              <div class="card stat-card"><span class="stat-icon brand"><svg class="icon icon-lg"><use href="#i-users"/></svg></span><div class="flex-1"><div class="stat-label">Registered users</div><div class="stat-value">12,847</div><div class="stat-hint">312 deactivated</div></div></div>
+              <div class="card stat-card"><span class="stat-icon info"><svg class="icon icon-lg"><use href="#i-book"/></svg></span><div class="flex-1"><div class="stat-label">Published courses</div><div class="stat-value">128</div><div class="stat-hint">3 pending review</div></div></div>
+              <div class="card stat-card"><span class="stat-icon warning"><svg class="icon icon-lg"><use href="#i-briefcase"/></svg></span><div class="flex-1"><div class="stat-label">Open jobs</div><div class="stat-value">64</div><div class="stat-hint">1,902 applications</div></div></div>
+              <div class="card stat-card"><span class="stat-icon success"><svg class="icon icon-lg"><use href="#i-trending-up"/></svg></span><div class="flex-1"><div class="stat-label">Confirmed revenue</div><div class="stat-value">SAR 486,200</div></div></div>
+            </div>
+            <div class="grid gap-4 mb-6" style="grid-template-columns:1fr 1fr 300px">
+              <div class="card chart-card">
+                <div class="chart-title">Enrollments — last 14 days</div>
+                <div class="chart-sub">New course enrollments per day</div>
+                <div class="bar-chart">
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:27%"></div><div class="bar-label">20</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:45%"></div><div class="bar-label">21</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:18%"></div><div class="bar-label">22</div></div>
+                  <div class="bar-col"><div class="bar-value">8</div><div class="bar" style="height:73%"></div><div class="bar-label">23</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:55%"></div><div class="bar-label">24</div></div>
+                  <div class="bar-col"><div class="bar-value">9</div><div class="bar" style="height:82%"></div><div class="bar-label">25</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:36%"></div><div class="bar-label">26</div></div>
+                  <div class="bar-col"><div class="bar-value">7</div><div class="bar" style="height:64%"></div><div class="bar-label">27</div></div>
+                  <div class="bar-col"><div class="bar-value">11</div><div class="bar" style="height:100%"></div><div class="bar-label">28</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:55%"></div><div class="bar-label">29</div></div>
+                  <div class="bar-col"><div class="bar-value">8</div><div class="bar" style="height:73%"></div><div class="bar-label">30</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:45%"></div><div class="bar-label">31</div></div>
+                  <div class="bar-col"><div class="bar-value">10</div><div class="bar" style="height:91%"></div><div class="bar-label">32</div></div>
+                  <div class="bar-col"><div class="bar-value">7</div><div class="bar" style="height:64%"></div><div class="bar-label">33</div></div>
+                </div>
+              </div>
+              <div class="card chart-card">
+                <div class="chart-title">Revenue — last 14 days</div>
+                <div class="chart-sub">Confirmed payments per day</div>
+                <div class="bar-chart">
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:39%"></div><div class="bar-label">20</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:58%"></div><div class="bar-label">21</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:29%"></div><div class="bar-label">22</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:77%"></div><div class="bar-label">23</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:52%"></div><div class="bar-label">24</div></div>
+                  <div class="bar-col"><div class="bar-value">3k</div><div class="bar" style="height:100%"></div><div class="bar-label">25</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:39%"></div><div class="bar-label">26</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:71%"></div><div class="bar-label">27</div></div>
+                  <div class="bar-col"><div class="bar-value">2k</div><div class="bar" style="height:90%"></div><div class="bar-label">28</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:55%"></div><div class="bar-label">29</div></div>
+                  <div class="bar-col"><div class="bar-value">2k</div><div class="bar" style="height:81%"></div><div class="bar-label">30</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:45%"></div><div class="bar-label">31</div></div>
+                  <div class="bar-col"><div class="bar-value">2k</div><div class="bar" style="height:94%"></div><div class="bar-label">32</div></div>
+                  <div class="bar-col"><div class="bar-value"></div><div class="bar" style="height:68%"></div><div class="bar-label">33</div></div>
+                </div>
+              </div>
+              <div class="card chart-card">
+                <div class="chart-title">User composition</div>
+                <div class="chart-sub">Accounts by role</div>
+                <div class="donut-wrap" style="justify-content:center">
+                  <svg width="130" height="130" viewBox="0 0 140 140">
+                    <circle cx="70" cy="70" r="54" fill="none" stroke="var(--surface-3)" stroke-width="16"/>
+                    <circle cx="70" cy="70" r="54" fill="none" stroke="#6366f1" stroke-width="16" stroke-dasharray="283.6 55.6" stroke-dashoffset="0" transform="rotate(-90 70 70)"/>
+                    <circle cx="70" cy="70" r="54" fill="none" stroke="#06b6d4" stroke-width="16" stroke-dasharray="40.7 298.5" stroke-dashoffset="-283.6" transform="rotate(-90 70 70)"/>
+                    <circle cx="70" cy="70" r="54" fill="none" stroke="#f59e0b" stroke-width="16" stroke-dasharray="14.6 324.6" stroke-dashoffset="-324.3" transform="rotate(-90 70 70)"/>
+                    <text x="70" y="66" text-anchor="middle" style="font-size:1.25rem;font-weight:800;fill:var(--text)">12.8k</text>
+                    <text x="70" y="84" text-anchor="middle" style="font-size:.6rem;fill:var(--muted)">USERS</text>
+                  </svg>
+                  <div class="donut-legend">
+                    <div class="lg-row"><span class="lg-dot" style="background:#6366f1"></span>Students — <strong style="color:var(--text)">11,980</strong></div>
+                    <div class="lg-row"><span class="lg-dot" style="background:#06b6d4"></span>Instructors — <strong style="color:var(--text)">542</strong></div>
+                    <div class="lg-row"><span class="lg-dot" style="background:#f59e0b"></span>Employers — <strong style="color:var(--text)">325</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 style="font-size:1rem;margin:0"><svg class="icon"><use href="#i-shield"/></svg> Latest platform activity</h3><a href="#" class="btn btn-ghost btn-sm">Full audit log →</a></div>
+              <div class="card-body">
+                <div class="timeline">
+                  <div class="timeline-item"><div class="ti-title"><span class="badge">payment.confirmed</span> Payment WZQ-2477 confirmed: SAR 640.00 — access granted.</div><div class="ti-meta">Admin · 12 minutes ago · <span class="mono">203.0.113.7</span></div></div>
+                  <div class="timeline-item"><div class="ti-title"><span class="badge">course.approved</span> Course "Docker &amp; CI/CD for PHP Teams" approved and published.</div><div class="ti-meta">Admin · 1 hour ago</div></div>
+                  <div class="timeline-item"><div class="ti-title"><span class="badge">permission.changed</span> Role permission matrix updated: instructor: course.create granted.</div><div class="ti-meta">Admin · 3 hours ago</div></div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="gallery-foot">
+  Wazifiq design preview gallery · rendered with public/css/wazifiq.css · Developed by Zain Shami.
+</footer>
+
+</body>
+</html>
